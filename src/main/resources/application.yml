@@ -1,0 +1,42 @@
+server:
+  port: 8080  # 应用监听端口，访问 http://localhost:8080
+
+spring:
+  application:
+    name: juc-demo  # 应用名称，会出现在日志和监控中
+
+  # Thymeleaf 模板配置
+  thymeleaf:
+    cache: false          # 开发阶段关闭模板缓存，修改 HTML 后无需重启
+    encoding: UTF-8       # 模板文件编码，支持中文
+    prefix: classpath:/templates/  # 模板文件路径
+    suffix: .html         # 模板文件后缀
+
+  # H2 内存数据库配置（可选，用于持久化测试结果）
+  datasource:
+    url: jdbc:h2:mem:concurrencylab;DB_CLOSE_DELAY=-1  # 内存模式，应用关闭前不销毁
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # H2 控制台（开发时可用 http://localhost:8080/h2-console 查看数据库）
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# Spring Actuator：暴露所有监控端点，包括 /actuator/metrics（线程池指标）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"  # 暴露所有端点，生产环境应按需限制
+
+# 日志配置
+logging:
+  level:
+    com.lab.concurrency: DEBUG    # 项目包使用 DEBUG 级别，输出详细并发执行过程
+    org.springframework: INFO     # Spring 框架日志用 INFO，避免噪音
+  pattern:
+    # 日志格式：时间(毫秒级) + 线程名 + 级别 + Logger名 + 消息
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

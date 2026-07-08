@@ -1,0 +1,55 @@
+---
+description: JUC-Demo 项目核心规范：技术栈、目录结构、启动方式
+alwaysApply: true
+---
+
+# Java 高并发学习平台 — 项目核心规范
+
+## 技术栈
+
+- **Java 17** + **Spring Boot 3.x**（Spring MVC + Actuator）
+- **Maven** 构建（`java.version=17`）
+- **Thymeleaf** 模板引擎 + Vanilla JS + **Chart.js**（前端）
+- **Server-Sent Events（SSE）** 实时日志推送
+- **H2** 内存数据库（可选，记录测试结果）
+
+## 目录结构   
+
+```
+src/main/java/com/lab/concurrency/
+├── ConcurrencyLabApplication.java
+├── model/TestResult.java            # 统一返回体
+├── infrastructure/LogEventBus.java  # SSE广播中心
+├── controller/                      # 每模块一个Controller
+└── service/
+    ├── thread/   ← /api/thread/**
+    ├── pool/     ← /api/pool/**
+    ├── lock/     ← /api/lock/**
+    ├── container/ ← /api/container/**
+    └── sync/     ← /api/sync/**
+
+src/main/resources/
+├── templates/index.html   # 主页面（单页SPA）
+└── static/
+    ├── css/style.css
+    └── js/app.js
+```
+
+## 统一返回体
+
+所有 API 必须返回 `TestResult`，包含：`testName`、`success`、`durationMs`、`threadCount`、`metrics`、`logs`、`principle`、`conclusion`。
+
+## 启动与访问
+
+```bash
+mvn spring-boot:run
+# 访问 http://localhost:8080
+```
+
+## SSE 日志端点
+
+```
+GET /api/logs/stream   Content-Type: text/event-stream
+```
+
+`LogEventBus.publish(type, message)` 在任意 Service 中调用，即可实时推送到前端日志控制台。

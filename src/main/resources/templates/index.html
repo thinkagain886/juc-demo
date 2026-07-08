@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java 高并发学习平台</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <!-- Chart.js 本地资源，无需联网 -->
+  <script th:src="@{/js/chart.umd.min.js}"></script>
+</head>
+<body>
+
+<!-- ==================== 顶部知识地图 ==================== -->
+<div id="knowledge-map">
+  <span class="map-title">知识地图</span>
+
+  <div class="map-node active" data-group="thread" onclick="navigateTo('card-thread-create')">
+    <span class="status">🟢</span>
+    <span class="label">线程基础</span>
+  </div>
+  <span class="map-arrow">→</span>
+  <div class="map-node" data-group="lock" onclick="navigateTo('card-lock-sync')">
+    <span class="status">🟡</span>
+    <span class="label">synchronized</span>
+  </div>
+  <span class="map-arrow">→</span>
+  <div class="map-node" data-group="lock" onclick="navigateTo('card-lock-volatile')">
+    <span class="status">🟡</span>
+    <span class="label">volatile</span>
+  </div>
+  <span class="map-arrow">→</span>
+  <div class="map-node" data-group="lock" onclick="navigateTo('card-lock-cas')">
+    <span class="status">⬜</span>
+    <span class="label">CAS / 原子类</span>
+  </div>
+  <span class="map-arrow">→</span>
+  <div class="map-node" data-group="lock" onclick="navigateTo('card-lock-aqs')">
+    <span class="status">⬜</span>
+    <span class="label">AQS 底层</span>
+  </div>
+  <span class="map-arrow">→</span>
+  <div class="map-node" data-group="lock" onclick="navigateTo('card-lock-reentrant')">
+    <span class="status">⬜</span>
+    <span class="label">ReentrantLock</span>
+  </div>
+  <span class="map-arrow">→</span>
+  <div class="map-node" data-group="pool" onclick="navigateTo('card-pool-builtin')">
+    <span class="status">⬜</span>
+    <span class="label">线程池</span>
+  </div>
+  <span class="map-arrow">→</span>
+  <div class="map-node" data-group="container" onclick="navigateTo('card-container-chm')">
+    <span class="status">⬜</span>
+    <span class="label">并发容器</span>
+  </div>
+  <span class="map-arrow">→</span>
+  <div class="map-node" data-group="sync" onclick="navigateTo('card-sync-cdl')">
+    <span class="status">⬜</span>
+    <span class="label">工具类</span>
+  </div>
+</div>
+
+<!-- ==================== 主体布局 ==================== -->
+<div id="main-layout">
+
+  <!-- 左侧导航 -->
+  <nav id="sidebar">
+    <div class="nav-group">
+      <div class="nav-group-title">🧵 线程基础</div>
+      <div class="nav-item active" data-target="card-thread-create"><span class="icon">⚡</span>线程创建三种方式</div>
+      <div class="nav-item" data-target="card-thread-lifecycle"><span class="icon">🔄</span>线程生命周期</div>
+      <div class="nav-item" data-target="card-thread-interrupt"><span class="icon">🛑</span>线程中断机制</div>
+      <div class="nav-item" data-target="card-thread-pc"><span class="icon">🔁</span>生产者-消费者</div>
+      <div class="nav-item" data-target="card-thread-local"><span class="icon">🗂️</span>ThreadLocal</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">🏊 线程池</div>
+      <div class="nav-item" data-target="card-pool-submit"><span class="icon">📤</span>execute/submit/Future</div>
+      <div class="nav-item" data-target="card-pool-builtin"><span class="icon">🏗️</span>四种内置线程池</div>
+      <div class="nav-item" data-target="card-pool-custom"><span class="icon">⚙️</span>自定义线程池</div>
+      <div class="nav-item" data-target="card-pool-cf"><span class="icon">🔗</span>CompletableFuture</div>
+      <div class="nav-item" data-target="card-pool-forkjoin"><span class="icon">🍴</span>ForkJoin</div>
+      <div class="nav-item" data-target="card-pool-stress"><span class="icon">📊</span>压测 TPS/P99</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">🔒 锁机制</div>
+      <div class="nav-item" data-target="card-lock-sync"><span class="icon">🔐</span>synchronized</div>
+      <div class="nav-item" data-target="card-lock-volatile"><span class="icon">👁️</span>volatile 可见性</div>
+      <div class="nav-item" data-target="card-lock-cas"><span class="icon">⚗️</span>CAS 原子操作</div>
+      <div class="nav-item" data-target="card-lock-aqs"><span class="icon">🏛️</span>AQS 原理</div>
+      <div class="nav-item" data-target="card-lock-reentrant"><span class="icon">🔑</span>ReentrantLock</div>
+      <div class="nav-item" data-target="card-lock-rw"><span class="icon">📖</span>读写锁</div>
+      <div class="nav-item" data-target="card-lock-stamped"><span class="icon">🏷️</span>StampedLock</div>
+      <div class="nav-item" data-target="card-lock-deadlock"><span class="icon">💀</span>死锁演示</div>
+      <div class="nav-item" data-target="card-lock-bench"><span class="icon">🏆</span>锁性能基准</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">📦 并发容器</div>
+      <div class="nav-item" data-target="card-container-chm"><span class="icon">🗺️</span>ConcurrentHashMap</div>
+      <div class="nav-item" data-target="card-container-cow"><span class="icon">📋</span>CopyOnWriteList</div>
+      <div class="nav-item" data-target="card-container-bq"><span class="icon">🚦</span>阻塞队列</div>
+      <div class="nav-item" data-target="card-container-safety"><span class="icon">🛡️</span>安全集合对比</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">🛠️ 并发工具类</div>
+      <div class="nav-item" data-target="card-sync-cdl"><span class="icon">⏱️</span>CountDownLatch</div>
+      <div class="nav-item" data-target="card-sync-cb"><span class="icon">🚧</span>CyclicBarrier</div>
+      <div class="nav-item" data-target="card-sync-sem"><span class="icon">🚗</span>Semaphore</div>
+      <div class="nav-item" data-target="card-sync-exc"><span class="icon">🔀</span>Exchanger</div>
+      <div class="nav-item" data-target="card-sync-ph"><span class="icon">🎭</span>Phaser</div>
+    </div>
+  </nav>
+
+  <!-- 内容区 -->
+  <main id="content">
+
+
+    <!-- ===== MODULE 1: 线程基础 ===== -->
+
+    <!-- 1.1 线程创建 -->
+    <div class="demo-card" id="card-thread-create">
+      <div class="card-header">
+        <span class="card-title">线程创建三种方式对比</span>
+        <span class="card-badge badge-thread">线程基础</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>创建线程有三种方式，但很多人只会用 <code>new Thread()</code>，不知道 Callable 有返回值，也不知道为什么推荐 Runnable 而非直接继承 Thread。</p>
+        </div>
+        <div class="section-definition">
+          三种方式：Thread（继承，有单继承限制）/ Runnable（实现接口，解耦任务与线程，推荐）/ Callable（有返回值，配合 FutureTask 使用）
+        </div>
+        <div class="section-diagram">
+          <pre>Thread方式：    class MyThread extends Thread { void run(){...} }  → new MyThread().start()
+Runnable方式：  Runnable r = () -> {...};  → new Thread(r).start()     ← 推荐，解耦任务与线程
+Callable方式：  Callable&lt;V&gt; c = () -> {...};  → FutureTask ft = new FutureTask(c) → new Thread(ft).start() → ft.get()</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runThreadCreate(this,'thread')">Thread 方式</button>
+            <button class="btn btn-success" onclick="runThreadCreate(this,'runnable')">Runnable 方式（推荐）</button>
+            <button class="btn btn-primary" onclick="runThreadCreate(this,'callable')">Callable 有返回值</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div class="section-log">
+          <div class="log-toolbar">
+            <span class="log-title">⑤ 实时日志</span>
+            <div class="log-filter">
+              <button class="filter-btn f-all active" data-filter="ALL">全部</button>
+              <button class="filter-btn f-info" data-filter="INFO">INFO</button>
+              <button class="filter-btn f-principle" data-filter="PRINCIPLE">原理</button>
+            </div>
+          </div>
+          <div class="log-console"><div class="log-empty">点击上方按钮开始演示...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 调用 run() 不创建新线程，只是普通方法调用！必须调用 start()&#10;⚠️ Thread 对象只能 start() 一次，重复调用抛 IllegalThreadStateException&#10;✅ 实际开发不推荐直接 new Thread，应使用线程池</p>
+        </div>
+        <div class="section-compare">
+          <table class="compare-table">
+            <thead><tr><th>方式</th><th>有返回值</th><th>可抛异常</th><th>可继承其他类</th><th>推荐度</th></tr></thead>
+            <tbody>
+              <tr><td>extends Thread</td><td class="cross">❌</td><td class="cross">❌</td><td class="cross">❌（单继承）</td><td>⭐</td></tr>
+              <tr><td>implements Runnable</td><td class="cross">❌</td><td class="cross">❌</td><td class="check">✅</td><td>⭐⭐⭐</td></tr>
+              <tr><td>implements Callable</td><td class="check">✅</td><td class="check">✅</td><td class="check">✅</td><td>⭐⭐⭐⭐</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1.2 生命周期 -->
+    <div class="demo-card" id="card-thread-lifecycle">
+      <div class="card-header">
+        <span class="card-title">线程生命周期 6 种状态</span>
+        <span class="card-badge badge-thread">线程基础</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>调试多线程程序时，经常看到 jstack 里的 BLOCKED/WAITING/TIMED_WAITING，不知道区别，不知道如何推断问题所在。</p>
+        </div>
+        <div class="section-diagram">
+          <pre>                    ┌─────────────────────────────────────────┐
+                    │           NEW（new Thread()）            │
+                    └──────────────────┬──────────────────────┘
+                                    start()
+                                       ↓
+                    ┌─────────────────────────────────────────┐
+                    │         RUNNABLE（就绪 or 运行中）        │
+                    └──┬────────┬──────────┬──────────────────┘
+                       │        │          │
+              synchronized   wait()    sleep(n)/wait(n)
+                  等待锁        ↓          ↓
+                       ↓   WAITING    TIMED_WAITING
+                   BLOCKED   notify()   超时自动返回
+                       │        │          │
+                       └────────┴──────────┘
+                                       ↓
+                    ┌─────────────────────────────────────────┐
+                    │          TERMINATED（执行完毕）           │
+                    └─────────────────────────────────────────┘</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runLifecycle(this)">▶ 演示完整生命周期</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时状态变化日志</span></div>
+          <div class="log-console"><div class="log-empty">点击按钮观察状态变化...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ RUNNABLE ≠ 正在使用CPU！就绪态和运行态在 Java 层面都是 RUNNABLE&#10;⚠️ sleep() 不释放锁，wait() 会释放锁 — 这是最常见混淆点&#10;⚠️ TERMINATED 后不能 restart，否则 IllegalThreadStateException</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1.3 中断 -->
+    <div class="demo-card" id="card-thread-interrupt">
+      <div class="card-header">
+        <span class="card-title">线程中断机制 interrupt()</span>
+        <span class="card-badge badge-thread">线程基础</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>有一个长时间运行的线程，如何优雅地停止它？stop() 已废弃，直接强杀太危险，需要"协作式中断"。</p>
+        </div>
+        <div class="section-definition">
+          interrupt() 只是给线程发信号（设置标志位），线程自己决定什么时候响应，是"协作式中断"而非强制停止。
+        </div>
+        <div class="section-diagram">
+          <pre>interrupt()          → 设置中断标志位（不是真正停止）
+isInterrupted()      → 检查标志，不清除
+Thread.interrupted() → 检查标志，并清除（静态方法）
+
+⚠️ 如果线程在 sleep()/wait()/join() 中被 interrupt()：
+   → 抛出 InterruptedException + 自动清除中断标志
+   → catch 块中必须重新调用 interrupt()，否则信号丢失！</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runInterrupt(this)">▶ 演示线程中断（运行中 + sleep中）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">点击按钮观察中断效果...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 捕获 InterruptedException 后必须重新 interrupt()，否则中断信号被吞掉！&#10;⚠️ stop() 已废弃：强制终止不给清理机会，可能导致数据不一致&#10;✅ 正确做法：在循环中检查 isInterrupted()，或 catch InterruptedException 后退出</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1.4 生产者-消费者 -->
+    <div class="demo-card" id="card-thread-pc">
+      <div class="card-header">
+        <span class="card-title">生产者-消费者（wait / notify）</span>
+        <span class="card-badge badge-thread">线程基础</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>生产者生产数据，消费者消费数据，缓冲区满时生产者要等，缓冲区空时消费者要等。如何用最基础的方式实现线程间通信？</p>
+        </div>
+        <div class="section-definition">
+          wait() 让当前线程释放锁并等待；notify()/notifyAll() 唤醒等待的线程。必须在 synchronized 块内调用。
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="params-row">
+            <div class="param-group"><label>生产者数</label><input id="pc-producers" type="number" value="2" min="1" max="5"></div>
+            <div class="param-group"><label>消费者数</label><input id="pc-consumers" type="number" value="3" min="1" max="5"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runProducerConsumer(this)">▶ 启动生产者-消费者</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">可调整生产者/消费者数量观察效果...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ wait() 释放锁，sleep() 不释放锁！混用会导致死锁&#10;⚠️ 必须用 while 而非 if 检查条件，防止虚假唤醒（JVM允许线程自发唤醒）&#10;✅ 现代推荐：BlockingQueue 内部封装了 wait/notify，代码更简洁</p>
+        </div>
+        <div class="section-compare">
+          <table class="compare-table">
+            <thead><tr><th>方法</th><th>释放锁</th><th>所在类</th><th>需要synchronized</th></tr></thead>
+            <tbody>
+              <tr><td>wait()</td><td class="check">✅ 释放</td><td>Object</td><td class="check">✅ 必须</td></tr>
+              <tr><td>sleep()</td><td class="cross">❌ 不释放</td><td>Thread</td><td class="cross">❌ 不需要</td></tr>
+              <tr><td>notify()</td><td class="cross">❌ 不释放</td><td>Object</td><td class="check">✅ 必须</td></tr>
+              <tr><td>notifyAll()</td><td class="cross">❌ 不释放</td><td>Object</td><td class="check">✅ 必须</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1.5 ThreadLocal -->
+    <div class="demo-card" id="card-thread-local">
+      <div class="card-header">
+        <span class="card-title">ThreadLocal 线程本地变量</span>
+        <span class="card-badge badge-thread">线程基础</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>多个并发请求线程，每个线程需要存储自己的用户信息、数据库连接，但不想给所有方法都加参数传递。如何做到线程隔离？</p>
+        </div>
+        <div class="section-definition">ThreadLocal 不是共享变量！每个线程有自己独立的副本，get()/set() 操作各自线程的 Map，完全隔离。</div>
+        <div class="section-diagram">
+          <pre>Thread-1 → ThreadLocalMap { UserContext: "用户A", RequestId: "req-001" }
+Thread-2 → ThreadLocalMap { UserContext: "用户B", RequestId: "req-002" }
+Thread-3 → ThreadLocalMap { UserContext: "用户C", RequestId: "req-003" }
+
+⚠️ 内存泄漏风险：
+ThreadLocalMap.key = 弱引用（ThreadLocal对象）← GC后key=null
+ThreadLocalMap.value = 强引用             ← value仍然存在！无法GC
+线程池线程长期存活 → 必须在 finally 块调用 remove()</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runThreadLocal(this)">▶ 演示线程隔离（3线程各自独立存取）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察每个线程只能读到自己设置的值...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 线程池中必须在 finally 块调用 remove()，否则内存泄漏+数据污染（下次请求读到上次的数据）&#10;⚠️ ThreadLocal 不是解决共享问题，是"不共享"，线程间数据完全隔离&#10;✅ Spring 的 RequestContextHolder、事务管理都用 ThreadLocal</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODULE 2: 线程池 ===== -->
+
+    <!-- 2.0 execute / submit / Future -->
+    <div class="demo-card" id="card-pool-submit">
+      <div class="card-header">
+        <span class="card-title">execute / submit / Callable / Future 对比</span>
+        <span class="card-badge badge-pool">线程池</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>提交任务后如何拿到返回值？任务内部抛了异常调用方能感知吗？<code>execute</code> 和 <code>submit</code> 有什么区别？</p>
+        </div>
+        <div class="section-diagram">
+          <pre>execute(Runnable)   → 无返回值，异常由 UncaughtExceptionHandler 处理（调用方感知不到）
+submit(Runnable)    → 返回 Future&lt;?&gt;，get() 返回 null，异常封装进 Future
+submit(Callable&lt;T&gt;) → 返回 Future&lt;T&gt;，get() 拿到返回值，异常封装进 Future
+
+⚠️ 常见 Bug：submit 后不调用 get() → 任务异常被永久吞掉，调用方毫不知情！
+
+Future API：
+  .get()              阻塞直到完成（可能永久等待）
+  .get(timeout, unit) 带超时，超时抛 TimeoutException
+  .isDone()           判断是否完成
+  .cancel(true)       取消任务（true = 中断正在执行的线程）</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runSubmitDemo(this)">▶ 运行全部场景（6个）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志（观察 execute/submit/Future 差异）</span></div>
+          <div class="log-console"><div class="log-empty">点击按钮观察 execute 和 submit 的异常处理区别...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ submit 异常静默封装进 Future：不 get() 就永远不知道任务失败了！
+⚠️ execute 异常：线程死亡，打印堆栈，但不传播给调用方
+✅ 有返回值需求：一律用 submit(Callable)，及时 get() 或设置超时
+✅ 不关心返回值但要感知异常：保存 Future，周期性 future.get() 检查</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.1 内置线程池 -->
+    <div class="demo-card" id="card-pool-builtin">
+      <div class="card-header">
+        <span class="card-title">四种内置线程池对比</span>
+        <span class="card-badge badge-pool">线程池</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要线程池</div>
+          <p>每次 new Thread() 需要在 OS 创建/销毁线程，约消耗 1MB 栈内存，高并发下几千个线程直接 OOM。线程池：复用线程、控制并发数、提供任务队列缓冲。</p>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验 — 选择不同类型观察线程复用情况</div>
+          <div class="params-row">
+            <div class="param-group"><label>任务数</label><input id="pool-tasks" type="number" value="20" min="5" max="100"></div>
+            <div class="param-group"><label>任务耗时(ms)</label><input id="pool-delay" type="number" value="100" min="50" max="500"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="runBuiltinPool(this,'fixed')">FixedThreadPool</button>
+            <button class="btn btn-primary" onclick="runBuiltinPool(this,'cached')">CachedThreadPool</button>
+            <button class="btn btn-ghost" onclick="runBuiltinPool(this,'single')">SingleThread</button>
+            <button class="btn btn-success" onclick="runBuiltinPool(this,'scheduled')">ScheduledPool</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:200px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志（观察线程复用）</span></div>
+          <div class="log-console"><div class="log-empty">运行不同类型观察"线程名"是否重复出现（复用）...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ Executors 工厂方法全部有 OOM 风险，阿里巴巴规范禁止使用！&#10;⚠️ FixedThreadPool 无界队列：任务堆积时内存溢出&#10;⚠️ CachedThreadPool 无限线程：突发流量下线程数爆炸&#10;✅ 生产环境：手动 new ThreadPoolExecutor 明确所有7个参数</p>
+        </div>
+        <div class="section-compare">
+          <table class="compare-table">
+            <thead><tr><th>类型</th><th>核心线程</th><th>最大线程</th><th>队列</th><th>适用场景</th></tr></thead>
+            <tbody>
+              <tr><td>FixedThreadPool</td><td>N</td><td>N</td><td>无界LinkedBlockingQueue</td><td>CPU密集型</td></tr>
+              <tr><td>CachedThreadPool</td><td>0</td><td>MAX_VALUE</td><td>SynchronousQueue</td><td>大量短任务</td></tr>
+              <tr><td>SingleThread</td><td>1</td><td>1</td><td>无界LinkedBlockingQueue</td><td>串行执行</td></tr>
+              <tr><td>ScheduledPool</td><td>N</td><td>MAX_VALUE</td><td>DelayedWorkQueue</td><td>定时/周期任务</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.2 自定义线程池 -->
+    <div class="demo-card" id="card-pool-custom">
+      <div class="card-header">
+        <span class="card-title">自定义 ThreadPoolExecutor + 拒绝策略</span>
+        <span class="card-badge badge-pool">线程池</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>线程池任务超出处理能力时（队列满+达到最大线程），如何处理？不同场景需要不同策略：丢弃？降级执行？抛异常？</p>
+        </div>
+        <div class="section-diagram">
+          <pre>任务提交流程：
+  提交任务
+    → 核心线程数未满？→ 创建核心线程执行（优先）
+    → 核心线程已满？  → 队列未满？→ 入队等待
+    → 队列已满？      → 未达最大线程？→ 创建非核心线程执行
+    → 达到最大线程？  → 触发拒绝策略 ← ⚠️ 不是队列满就触发！</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验 — 调小队列或加大任务数，触发拒绝策略</div>
+          <div class="params-row">
+            <div class="param-group"><label>核心线程</label><input id="pool-core" type="number" value="2" min="1" max="10"></div>
+            <div class="param-group"><label>最大线程</label><input id="pool-max" type="number" value="4" min="1" max="20"></div>
+            <div class="param-group"><label>队列容量</label><input id="pool-queue" type="number" value="5" min="1" max="100"></div>
+            <div class="param-group"><label>拒绝策略</label>
+              <select id="pool-policy">
+                <option value="AbortPolicy">AbortPolicy（抛异常）</option>
+                <option value="CallerRunsPolicy">CallerRunsPolicy（调用者执行）</option>
+                <option value="DiscardPolicy">DiscardPolicy（静默丢弃）</option>
+                <option value="DiscardOldestPolicy">DiscardOldestPolicy（丢最老）</option>
+              </select>
+            </div>
+            <div class="param-group"><label>任务数</label><input id="pool-task-count" type="number" value="30" min="5" max="200"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runCustomPool(this)">▶ 运行（观察拒绝策略触发）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:180px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">调整参数让任务超出线程池容量，观察拒绝策略...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 任务处理顺序：核心线程→队列→非核心线程→拒绝。不是"队列满就拒绝"！很多人误解顺序&#10;⚠️ DiscardPolicy 静默丢弃，问题难以发现，生产慎用&#10;✅ CallerRunsPolicy 是最安全的：由调用方自己执行，不丢任务，还能自然限流</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.3 CompletableFuture -->
+    <div class="demo-card" id="card-pool-cf">
+      <div class="card-header">
+        <span class="card-title">CompletableFuture 异步编排</span>
+        <span class="card-badge badge-pool">线程池</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>多个异步任务有依赖关系（A完成后执行B，B和C并行后再汇总），用 Future.get() 只能阻塞等待，会产生"回调地狱"。</p>
+        </div>
+        <div class="section-definition">CompletableFuture 提供链式 API，可以优雅地组合多个异步任务，类似 Promise 链。</div>
+        <div class="section-diagram">
+          <pre>常用 API 速查：
+  supplyAsync(fn)          异步提交有返回值的任务
+  thenApply(fn)            上一步结果 → 转换 → 传给下一步（同步，在上一步线程执行）
+  thenApplyAsync(fn, exec) 同上，但异步提交到指定线程池
+  thenAccept(fn)           消费结果，无返回值（用于通知等 fire-and-forget）
+  thenCombine(cf, fn)      等两个 CF 都完成，合并结果（并行→汇总）
+  thenCompose(fn)          上一步结果 → 返回新的 CF（flatMap，避免 CF&lt;CF&lt;T&gt;&gt; 双层嵌套）
+  allOf(cf...)             等所有 CF 完成（无返回值，需手动 join 取值）
+  anyOf(cf...)             等最快的一个 CF 完成
+  exceptionally(fn)        只在异常时触发，提供降级默认值（相当于 catch）
+  handle(fn)               无论成功/失败都触发，两个参数 (result, ex)（相当于 finally）</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runCompletableFuture(this,'chain')">链式 thenApply（A→B→C）</button>
+            <button class="btn btn-success" onclick="runCompletableFuture(this,'combine')">并行合并 thenCombine</button>
+            <button class="btn btn-primary" onclick="runCompletableFuture(this,'all')">allOf（等全部）</button>
+            <button class="btn btn-ghost" onclick="runCompletableFuture(this,'any')">anyOf（取最快）</button>
+          </div>
+          <div class="btn-row" style="margin-top:6px">
+            <button class="btn btn-warning" onclick="runCompletableFuture(this,'exception')">异常处理 exceptionally/handle</button>
+            <button class="btn btn-success" onclick="runCompletableFuture(this,'compose')">thenCompose（flatMap）</button>
+            <button class="btn btn-primary" onclick="runCompletableFuture(this,'order')">🛒 实战：电商下单流程</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志（观察各线程执行顺序）</span></div>
+          <div class="log-console"><div class="log-empty">选择不同场景观察异步执行顺序...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ thenApply 在上一步线程执行；thenApplyAsync 提交到线程池异步执行，不指定Executor时用commonPool
+⚠️ thenCompose vs thenApply：返回 CF 的场景必须用 thenCompose，否则得到双层 CF&lt;CF&lt;T&gt;&gt;
+⚠️ 不 exceptionally/handle 捕获异常：异常会在 get() 处才暴露，难以排查
+✅ 生产环境：为 CF 指定专属线程池，隔离不同业务；链尾必须有 exceptionally 兜底</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.4 ForkJoin -->
+    <div class="demo-card" id="card-pool-forkjoin">
+      <div class="card-header">
+        <span class="card-title">ForkJoin 分治并行计算</span>
+        <span class="card-badge badge-pool">线程池</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>对一个 100万元素的数组求和，单线程太慢，如何利用多核 CPU 并行计算？</p>
+        </div>
+        <div class="section-diagram">
+          <pre>ForkJoin = 分治 + 工作窃取
+  大任务 → fork → 子任务A + 子任务B
+           join → 合并子任务结果 ← 递归直到任务足够小
+
+工作窃取：每个线程有自己的双端队列
+  空闲线程 → 从其他线程队列尾部偷任务 → 充分利用CPU</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="params-row">
+            <div class="param-group"><label>数组大小</label><input id="fj-size" type="number" value="1000000" min="100000" max="10000000"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runForkJoin(this)">▶ 单线程 vs ForkJoin 对比</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:180px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察单线程和ForkJoin的耗时差异...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ ForkJoin 适合 CPU 密集型可分治任务，不适合 I/O 密集型&#10;⚠️ 任务拆分阈值（threshold）要合理，太小拆分开销大于收益&#10;✅ Stream.parallel() 底层就是 ForkJoinPool.commonPool()</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.5 压测 -->
+    <div class="demo-card" id="card-pool-stress">
+      <div class="card-header">
+        <span class="card-title">线程池压测 TPS / P99</span>
+        <span class="card-badge badge-pool">线程池</span>
+      </div>
+      <div class="card-body">
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="params-row">
+            <div class="param-group"><label>任务总数</label><input id="stress-tasks" type="number" value="500" min="100" max="5000"></div>
+            <div class="param-group"><label>任务耗时(ms)</label><input id="stress-duration" type="number" value="50" min="10" max="500"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runStressTest(this)">▶ 开始压测</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:200px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察 TPS 和 P99 延迟...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 线程数不是越多越好，超过CPU核数后切换开销降低TPS&#10;⚠️ P99 比平均值更重要，它反映最慢的1%用户的体验&#10;✅ I/O密集：线程数=CPU核数×2；CPU密集：线程数=CPU核数+1</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODULE 3: 锁机制 ===== -->
+
+    <!-- 3.1 synchronized -->
+    <div class="demo-card" id="card-lock-sync">
+      <div class="card-header">
+        <span class="card-title">synchronized 对象锁 / 类锁 / 方法锁</span>
+        <span class="card-badge badge-lock">锁机制</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 反例先行：不加锁的竞态条件</div>
+          <p>10个线程各做1000次 i++，期望结果10000，实际会丢失。i++ 是3步操作（读→加→写），两线程同时读到5都写回6，丢失一次。</p>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 加锁 vs 不加锁对比</div>
+          <div class="params-row">
+            <div class="param-group"><label>线程数</label><input id="sync-threads" type="number" value="10" min="2" max="50"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="runSynchronized(this,'object')">❌ 反例（先看）</button>
+            <button class="btn btn-success" onclick="runSynchronized(this,'method')">✅ 正例（加锁）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:180px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">先点反例看到数据丢失，再点正例...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 对象锁和类锁不互斥！synchronized(this) 和 synchronized(Xxx.class) 锁的不是同一个对象&#10;⚠️ synchronized 是可重入锁，同一线程可以多次获取同一把锁&#10;⚠️ 锁粒度越小并发度越高，但锁粒度过小会导致频繁加解锁</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.2 volatile -->
+    <div class="demo-card" id="card-lock-volatile">
+      <div class="card-header">
+        <span class="card-title">volatile 可见性演示</span>
+        <span class="card-badge badge-lock">锁机制</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 反例先行：CPU缓存导致读到旧值</div>
+          <p>线程A 改了 running=false，线程B 的 CPU 缓存里还是 true，永远循环不退出。这就是内存可见性问题。</p>
+        </div>
+        <div class="section-definition">volatile 让一个线程改了变量，其他线程立刻能看到，不会读到"旧缓存"。</div>
+        <div class="section-diagram">
+          <pre>没有 volatile：
+  CPU-A缓存 x=1  →  刷到主内存（不一定立刻）
+  CPU-B缓存 x=0  ←  从自己的缓存读（旧值）⚠️
+
+有 volatile：
+  CPU-A写 x=1  →  立刻刷新主内存 + 通知其他CPU缓存失效
+  CPU-B读 x    →  发现缓存失效 → 强制从主内存读 → 得到 x=1 ✅</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 同场景切换开/关 volatile</div>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="runVolatile(this, false)">❌ 不加 volatile（看问题）</button>
+            <button class="btn btn-success" onclick="runVolatile(this, true)">✅ 加 volatile（看效果）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">先点"不加volatile"看到线程超时未退出...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ volatile 不保证原子性！i++ 加了 volatile 仍然线程不安全（读-改-写三步）&#10;⚠️ volatile 只适合一写多读的简单标志位，不适合 i++ 这种复合操作&#10;✅ 需要原子性：用 AtomicXxx 或 synchronized</p>
+        </div>
+        <div class="section-compare">
+          <table class="compare-table">
+            <thead><tr><th></th><th>volatile</th><th>synchronized</th><th>AtomicInteger</th></tr></thead>
+            <tbody>
+              <tr><td>保证可见性</td><td class="check">✅</td><td class="check">✅</td><td class="check">✅</td></tr>
+              <tr><td>保证原子性</td><td class="cross">❌</td><td class="check">✅</td><td class="check">✅</td></tr>
+              <tr><td>保证有序性</td><td class="check">✅</td><td class="check">✅</td><td class="cross">❌</td></tr>
+              <tr><td>性能开销</td><td>最小</td><td>大</td><td>中等</td></tr>
+              <tr><td>适用场景</td><td>标志位</td><td>复杂临界区</td><td>计数器</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.3 CAS -->
+    <div class="demo-card" id="card-lock-cas">
+      <div class="card-header">
+        <span class="card-title">CAS 原子操作 vs synchronized 性能</span>
+        <span class="card-badge badge-lock">锁机制</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>synchronized 加锁竞争失败时，线程要进入内核态挂起，恢复时再切回，开销很大。有没有不加锁、但仍然线程安全的方案？</p>
+        </div>
+        <div class="section-definition">CAS（Compare And Swap）乐观锁：直接修改，如果期望值和实际值相同就更新，失败了重试，无需挂起线程。</div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="params-row">
+            <div class="param-group"><label>线程数</label><input id="cas-threads" type="number" value="20" min="2" max="100"></div>
+            <div class="param-group"><label>每线程操作数</label><input id="cas-ops" type="number" value="5000" min="1000" max="100000"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runCas(this)">▶ AtomicInteger vs synchronized 耗时对比</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:180px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">调整线程数观察哪种方式更快...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ ABA 问题：V从A改为B再改回A，CAS以为没变，用 AtomicStampedReference 加版本号解决&#10;⚠️ 高竞争下 CAS 大量自旋空转浪费CPU，用 LongAdder（分段CAS）解决&#10;⚠️ CAS 只能保证一个变量的原子操作，多变量用 AtomicReference 或 synchronized</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.4 AQS -->
+    <div class="demo-card" id="card-lock-aqs">
+      <div class="card-header">
+        <span class="card-title">AQS 原理演示（ReentrantLock / Semaphore 底层）</span>
+        <span class="card-badge badge-lock">锁机制</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>ReentrantLock、Semaphore、CountDownLatch 的底层都是 AQS，理解 AQS 才能真正理解这些锁的工作原理。</p>
+        </div>
+        <div class="section-diagram">
+          <pre>AQS 核心结构：
+  state（原子整型）：锁状态，0=未锁，1=已锁，N=重入次数
+  CLH 队列（双向链表）：等待线程排队
+
+独占模式（ReentrantLock）：
+  acquire → tryAcquire(CAS state 0→1) → 成功直接执行
+                                       → 失败：addWaiter加入CLH队列 → LockSupport.park()挂起
+
+共享模式（Semaphore/CountDownLatch）：
+  acquireShared → tryAcquireShared → state>0则成功，多个线程可同时持有</pre>
+        </div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验</div>
+          <div class="params-row">
+            <div class="param-group"><label>线程数</label><input id="aqs-threads" type="number" value="5" min="2" max="20"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runAqs(this,'exclusive')">独占模式（ReentrantLock）</button>
+            <button class="btn btn-success" onclick="runAqs(this,'shared')">共享模式（Semaphore）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志（观察排队与唤醒）</span></div>
+          <div class="log-console"><div class="log-empty">观察线程如何排队和被唤醒...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ AQS 是抽象类，通过覆写 tryAcquire/tryRelease 实现不同语义&#10;⚠️ 公平锁：按CLH队列顺序获取，防饥饿但延迟高&#10;⚠️ 非公平锁：允许插队，吞吐高但可能饥饿</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.5 ReentrantLock -->
+    <div class="demo-card" id="card-lock-reentrant">
+      <div class="card-header">
+        <span class="card-title">ReentrantLock 公平/非公平/可中断/超时</span>
+        <span class="card-badge badge-lock">锁机制</span>
+      </div>
+      <div class="card-body">
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验 — 选择不同模式观察差异</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runReentrant(this,'fair')">公平锁（按等待顺序）</button>
+            <button class="btn btn-ghost" onclick="runReentrant(this,'unfair')">非公平锁（允许插队）</button>
+            <button class="btn btn-success" onclick="runReentrant(this,'interruptible')">可中断锁（等锁时可取消）</button>
+            <button class="btn btn-danger" onclick="runReentrant(this,'timeout')">超时锁（tryLock + 降级）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">选择不同模式观察锁的行为差异...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ ReentrantLock 必须在 finally 块 unlock()，否则发生异常锁永远不释放！&#10;⚠️ 非公平锁（默认）性能更好，大多数情况下用非公平&#10;✅ tryLock(timeout) 是防止死锁的有效手段</p>
+        </div>
+        <div class="section-compare">
+          <table class="compare-table">
+            <thead><tr><th></th><th>synchronized</th><th>ReentrantLock</th></tr></thead>
+            <tbody>
+              <tr><td>可中断等待</td><td class="cross">❌</td><td class="check">✅ lockInterruptibly()</td></tr>
+              <tr><td>超时等待</td><td class="cross">❌</td><td class="check">✅ tryLock(timeout)</td></tr>
+              <tr><td>公平锁</td><td class="cross">❌</td><td class="check">✅ new ReentrantLock(true)</td></tr>
+              <tr><td>多条件变量</td><td class="cross">❌</td><td class="check">✅ Condition</td></tr>
+              <tr><td>需要手动解锁</td><td class="cross">❌（自动）</td><td class="check">✅（必须finally unlock）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.6 ReadWriteLock -->
+    <div class="demo-card" id="card-lock-rw">
+      <div class="card-header">
+        <span class="card-title">读写锁 ReentrantReadWriteLock</span>
+        <span class="card-badge badge-lock">锁机制</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 为什么需要它</div>
+          <p>读多写少场景（如缓存），用 synchronized 时读操作之间也互斥，明明可以同时读，却互相阻塞，浪费并发度。</p>
+        </div>
+        <div class="section-definition">读写锁：读读不互斥（多线程同时读），读写互斥，写写互斥。读多写少场景提升并发度。</div>
+        <div class="section-controls">
+          <div class="controls-title">④ 可操控实验 — 增加读线程观察并发读效果</div>
+          <div class="params-row">
+            <div class="param-group"><label>读线程数</label><input id="rw-readers" type="number" value="8" min="1" max="20"></div>
+            <div class="param-group"><label>写线程数</label><input id="rw-writers" type="number" value="2" min="1" max="10"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runReadWrite(this)">▶ 演示读写锁</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察多个读线程是否能同时持有读锁...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 写锁饥饿：大量读线程时，写线程可能长期等不到写锁&#10;⚠️ 不支持锁升级（读→写）：持有读锁不能直接升为写锁，否则死锁&#10;✅ 支持锁降级（写→读）：写锁期间可获取读锁，释放写锁后仍持有读锁</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.7 StampedLock -->
+    <div class="demo-card" id="card-lock-stamped">
+      <div class="card-header">
+        <span class="card-title">StampedLock 乐观读</span>
+        <span class="card-badge badge-lock">锁机制</span>
+      </div>
+      <div class="card-body">
+        <div class="section-definition">StampedLock 乐观读：直接读不加锁，读完验证期间是否有写，没有写则成功（完全无锁），有写则升级为悲观读锁。</div>
+        <div class="section-controls">
+          <div class="params-row">
+            <div class="param-group"><label>读线程数</label><input id="sl-readers" type="number" value="10" min="1" max="30"></div>
+            <div class="param-group"><label>写线程数</label><input id="sl-writers" type="number" value="2" min="1" max="10"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runStamped(this)">▶ 演示乐观读（观察成功率）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:180px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察乐观读成功率和升级次数...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ StampedLock 不可重入！重复获取写锁会死锁（与ReentrantLock不同）&#10;⚠️ 写频繁时乐观读频繁失败升级，反而比ReadWriteLock更慢&#10;⚠️ 没有 Condition 支持</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.8 死锁 -->
+    <div class="demo-card" id="card-lock-deadlock">
+      <div class="card-header">
+        <span class="card-title">死锁演示与 ThreadMXBean 检测</span>
+        <span class="card-badge badge-lock">锁机制</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 反例先行：制造死锁</div>
+          <p>线程A持有lock1等lock2，线程B持有lock2等lock1，互相等待，程序永久卡住。这是最严重的并发问题。</p>
+        </div>
+        <div class="section-diagram">
+          <pre>线程A：synchronized(lock1) → 等待 lock2  ←┐
+                                               ↕  死锁！
+线程B：synchronized(lock2) → 等待 lock1  ←┘
+
+预防：固定加锁顺序（所有线程都先lock1再lock2）
+检测：jstack pid | ThreadMXBean.findDeadlockedThreads()</pre>
+        </div>
+        <div class="section-controls">
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="runDeadlock(this, false)">❌ 制造死锁（观察卡住现象）</button>
+            <button class="btn btn-success" onclick="runDeadlock(this, true)">🔍 制造 + 自动检测死锁</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察死锁发生时 ThreadMXBean 如何检测...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 死锁一旦发生只能重启，是最严重的并发问题&#10;✅ 预防：固定加锁顺序（最简单有效）&#10;✅ 预防：tryLock(timeout) 超时放弃，不无限等待&#10;✅ 排查：jstack pid，或 Arthas：thread -b</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.9 基准对比 -->
+    <div class="demo-card" id="card-lock-bench">
+      <div class="card-header">
+        <span class="card-title">锁性能基准：synchronized vs Lock vs Atomic vs LongAdder</span>
+        <span class="card-badge badge-lock">锁机制</span>
+      </div>
+      <div class="card-body">
+        <div class="section-controls">
+          <div class="params-row">
+            <div class="param-group"><label>线程数</label><input id="bench-threads" type="number" value="20" min="2" max="100"></div>
+            <div class="param-group"><label>每线程操作数</label><input id="bench-ops" type="number" value="10000" min="1000" max="200000"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runBenchmark(this)">▶ 四种方式性能对比</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:200px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">增加线程数观察性能变化趋势...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ LongAdder.sum() 不是实时精确值（各Cell独立，汇总时可能有新操作）&#10;⚠️ AtomicLong 在低竞争时好，高竞争时 LongAdder 大幅领先&#10;✅ 纯计数：LongAdder；需要CAS复杂逻辑：AtomicLong；复杂临界区：synchronized/ReentrantLock</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODULE 4: 并发容器 ===== -->
+
+    <div class="demo-card" id="card-container-chm">
+      <div class="card-header">
+        <span class="card-title">ConcurrentHashMap vs HashMap</span>
+        <span class="card-badge badge-container">并发容器</span>
+      </div>
+      <div class="card-body">
+        <div class="section-pain">
+          <div class="pain-title">① 反例先行：HashMap 多线程丢数据</div>
+          <p>多线程同时 put HashMap，会出现数据丢失（JDK8），JDK7 还会死循环导致 CPU 100%。</p>
+        </div>
+        <div class="section-controls">
+          <div class="params-row">
+            <div class="param-group"><label>线程数</label><input id="chm-threads" type="number" value="20" min="5" max="100"></div>
+            <div class="param-group"><label>操作数/线程</label><input id="chm-ops" type="number" value="500" min="100" max="5000"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runConcurrentHashMap(this)">▶ HashMap vs ConcurrentHashMap 对比</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:180px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察两种 Map 的数据完整性差异...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ ConcurrentHashMap 的 size() 不精确，用 mappingCount()&#10;⚠️ 先 get 再 put 的复合操作不是原子的，用 computeIfAbsent&#10;⚠️ 不允许 key 或 value 为 null（与 HashMap 不同）</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-card" id="card-container-cow">
+      <div class="card-header">
+        <span class="card-title">CopyOnWriteArrayList 写时复制</span>
+        <span class="card-badge badge-container">并发容器</span>
+      </div>
+      <div class="card-body">
+        <div class="section-definition">写时复制：写操作复制整个数组在副本上修改，读操作直接读当前数组（快照），读写互不阻塞。</div>
+        <div class="section-controls">
+          <div class="params-row">
+            <div class="param-group"><label>读线程数</label><input id="cow-readers" type="number" value="10" min="2" max="30"></div>
+            <div class="param-group"><label>写线程数</label><input id="cow-writers" type="number" value="2" min="1" max="10"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="runCowList(this)">❌/✅ ArrayList vs COWList 对比</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:160px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察 ArrayList 抛 CME，COWList 不抛...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 每次写都复制整个数组，写频繁时内存和GC开销极大&#10;⚠️ 读到的是快照，不是实时数据（最终一致性）&#10;✅ 适合：读多写极少，如配置列表、白名单</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-card" id="card-container-bq">
+      <div class="card-header">
+        <span class="card-title">阻塞队列五种类型</span>
+        <span class="card-badge badge-container">并发容器</span>
+      </div>
+      <div class="card-body">
+        <div class="section-controls">
+          <div class="controls-title">④ 选择不同队列类型观察特性</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runBlockingQueue(this,'array')">ArrayBlocking（有界）</button>
+            <button class="btn btn-success" onclick="runBlockingQueue(this,'linked')">LinkedBlocking（无界）</button>
+            <button class="btn btn-ghost" onclick="runBlockingQueue(this,'priority')">Priority（优先级）</button>
+            <button class="btn btn-primary" onclick="runBlockingQueue(this,'delay')">Delay（延迟）</button>
+            <button class="btn btn-danger" onclick="runBlockingQueue(this,'sync')">Synchronous（直接移交）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">选择不同队列类型观察行为差异...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ LinkedBlockingQueue 默认无界，线程池用它可能导致任务无限堆积 OOM&#10;⚠️ SynchronousQueue 容量为0，生产没有对应消费时立即阻塞&#10;✅ 线程池推荐：ArrayBlockingQueue 有界队列 + CallerRunsPolicy</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-card" id="card-container-safety">
+      <div class="card-header">
+        <span class="card-title">线程安全集合综合对比</span>
+        <span class="card-badge badge-container">并发容器</span>
+      </div>
+      <div class="card-body">
+        <div class="section-controls">
+          <div class="params-row">
+            <div class="param-group"><label>线程数</label><input id="safety-threads" type="number" value="20" min="5" max="100"></div>
+            <div class="param-group"><label>操作数/线程</label><input id="safety-ops" type="number" value="500" min="100" max="5000"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runSafetyTest(this)">▶ HashMap vs syncMap vs ConcHashMap</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:180px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">对比三种方案的数据完整性...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODULE 5: 工具类 ===== -->
+
+    <div class="demo-card" id="card-sync-cdl">
+      <div class="card-header">
+        <span class="card-title">CountDownLatch 倒计时门闩</span>
+        <span class="card-badge badge-sync">工具类</span>
+      </div>
+      <div class="card-body">
+        <div class="section-definition">CountDownLatch：一次性倒计时，主线程 await() 等待计数归零，子线程完成后 countDown() 减1。</div>
+        <div class="section-controls">
+          <div class="params-row">
+            <div class="param-group"><label>参与线程数</label><input id="cdl-parties" type="number" value="5" min="2" max="20"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runCountdown(this)">▶ 演示（主线程等所有子线程 + 发令枪）</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察主线程如何等待所有子线程...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ CountDownLatch 不可重置！用完即废&#10;⚠️ 如果某个线程没有调用 countDown()（因异常），主线程永久等待，设置超时 await(timeout)&#10;✅ 可重用场景用 CyclicBarrier</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-card" id="card-sync-cb">
+      <div class="card-header">
+        <span class="card-title">CyclicBarrier 循环屏障</span>
+        <span class="card-badge badge-sync">工具类</span>
+      </div>
+      <div class="card-body">
+        <div class="section-definition">CyclicBarrier：所有参与线程互相等待，到齐了一起通过，可重复使用（Cyclic = 循环）。</div>
+        <div class="section-controls">
+          <div class="params-row">
+            <div class="param-group"><label>参与线程数</label><input id="cb-parties" type="number" value="5" min="2" max="10"></div>
+            <div class="param-group"><label>轮次</label><input id="cb-rounds" type="number" value="3" min="1" max="5"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runBarrier(this)">▶ 演示多轮屏障</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志（观察每轮所有线程到齐后才继续）</span></div>
+          <div class="log-console"><div class="log-empty">观察循环屏障的可重用特性...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ 若某线程中断，其他等待线程收到 BrokenBarrierException，屏障被破坏&#10;⚠️ await() 超时同样破坏屏障&#10;✅ CountDownLatch vs CyclicBarrier：前者一次性主等子，后者可重用互等</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-card" id="card-sync-sem">
+      <div class="card-header">
+        <span class="card-title">Semaphore 信号量限流</span>
+        <span class="card-badge badge-sync">工具类</span>
+      </div>
+      <div class="card-body">
+        <div class="section-definition">Semaphore：信号量，控制同时访问某资源的线程数。场景：数据库连接池（N个连接）、API限流。</div>
+        <div class="section-controls">
+          <div class="params-row">
+            <div class="param-group"><label>许可数（并发限制）</label><input id="sem-permits" type="number" value="3" min="1" max="20"></div>
+            <div class="param-group"><label>总线程数</label><input id="sem-threads" type="number" value="10" min="5" max="50"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runSemaphore(this)">▶ 演示并发限流</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="metrics-grid"></div>
+        <div style="height:160px;margin-top:8px;"><canvas class="chart-canvas"></canvas></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志（观察同时持有许可的线程不超过permits）</span></div>
+          <div class="log-console"><div class="log-empty">观察最大并发数不超过 permits 值...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ acquire() 和 release() 要成对！否则许可泄漏或超发&#10;⚠️ 与 synchronized 不同：Semaphore 可以在不同线程间 acquire/release&#10;✅ 非公平模式（默认）吞吐更高，公平模式防饥饿</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-card" id="card-sync-exc">
+      <div class="card-header">
+        <span class="card-title">Exchanger 两线程数据交换</span>
+        <span class="card-badge badge-sync">工具类</span>
+      </div>
+      <div class="card-body">
+        <div class="section-definition">Exchanger：两个线程在交换点互相交换数据，先到的等待后到的，双方都到达时立即交换。</div>
+        <div class="section-controls">
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runExchanger(this)">▶ 演示两线程数据交换</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志</span></div>
+          <div class="log-console"><div class="log-empty">观察两线程等待对方并交换数据...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ Exchanger 只适用于两个线程！多个线程结果不可预期&#10;⚠️ 对方永远不来会死锁，用 exchange(data, timeout, unit)&#10;✅ 双缓冲场景：生产者写满缓冲区后与消费者交换</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-card" id="card-sync-ph">
+      <div class="card-header">
+        <span class="card-title">Phaser 多阶段同步</span>
+        <span class="card-badge badge-sync">工具类</span>
+      </div>
+      <div class="card-body">
+        <div class="section-definition">Phaser：多阶段屏障，参与者可动态增减，可重用，是 CountDownLatch + CyclicBarrier 的灵活增强版。</div>
+        <div class="section-controls">
+          <div class="params-row">
+            <div class="param-group"><label>阶段数</label><input id="ph-phases" type="number" value="3" min="2" max="5"></div>
+            <div class="param-group"><label>参与线程数</label><input id="ph-parties" type="number" value="4" min="2" max="10"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runPhaser(this)">▶ 演示多阶段同步</button>
+          </div>
+        </div>
+        <div class="result-banner"></div>
+        <div class="section-log">
+          <div class="log-toolbar"><span class="log-title">⑤ 实时日志（观察每阶段所有线程到齐后推进）</span></div>
+          <div class="log-console"><div class="log-empty">观察多阶段推进过程...</div></div>
+        </div>
+        <div class="section-gotcha">
+          <div class="gotcha-title">⑥ 踩坑警告</div>
+          <p class="gotcha-content">⚠️ Phaser 比 CyclicBarrier 复杂，若不需要动态参与者，用 CyclicBarrier 更简单&#10;✅ arriveAndDeregister()：完成当前阶段后注销，不参与后续阶段&#10;✅ 可以替代 CountDownLatch（phases=1）和 CyclicBarrier</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+---
+description: JUC-Demo 前端规范：页面布局、SSE日志控制台、Chart.js、知识地图
+globs: src/main/resources/**
+alwaysApply: false
+---
+
+# 前端规范
+
+## 页面整体布局（index.html）
+
+```
+┌─────────────────────────────────────────────────────┐
+│  顶部：知识地图（节点依赖图，标注学习状态）              │
+├──────────┬──────────────────────────────────────────┤
+│  左侧导航  │  右侧知识点卡片（七段式结构）              │
+│  ① 线程基础│  ┌─ ① 痛点引入（反例按钮）              │
+│  ② 线程池  │  ├─ ② 大白话定义                       │
+│  ③ 锁机制  │  ├─ ③ ASCII 原理图 <pre>               │
+│  ④ 并发容器│  ├─ ④ 实验控制（参数表单+两个按钮）       │
+│  ⑤ 工具类  │  ├─ ⑤ Chart.js 结果图表                │
+│            │  ├─ ⑥ SSE 实时日志控制台                │
+│            │  ├─ ⑦ 踩坑警告 ⚠️ 卡片                 │
+│            │  └─ ⑧ 横向对比表格                      │
+└──────────┴──────────────────────────────────────────┘
+```
+
+## 知识地图（顶部）
+
+- 用 SVG 或 Canvas 绘制有向依赖图
+- 节点状态：🟢 已掌握 / 🟡 当前学习 / ⬜ 未解锁
+- 依赖路径：`线程基础 → synchronized → volatile → CAS → AQS → ReentrantLock → 线程池 → 并发容器`
+- 点击节点跳转到对应知识点卡片
+
+## SSE 日志控制台
+
+- 连接端点：`GET /api/logs/stream`（EventSource API）
+- 四种日志颜色（CSS class 映射）：
+
+```javascript
+const LOG_COLORS = {
+  INFO:      '#4A90D9',  // 🔵 蓝色 — 正常步骤
+  WARN:      '#F5A623',  // 🟡 黄色 — 竞争/等待
+  ERROR:     '#D0021B',  // 🔴 红色 — 问题现象
+  PRINCIPLE: '#7ED321'   // 🟢 绿色 — 原理旁白
+};
+```
+
+- 支持操作：清空日志、暂停滚动、按模块前缀过滤（`[LOCK]` `[CAS]` 等）
+- 日志条目格式：`[时间戳] [模块][线程名] 内容`
+
+## 实验按钮规范
+
+每个知识点提供**两个按钮**：
+
+```html
+<!-- 反例：复现问题 -->
+<button class="btn-danger" onclick="runDemo('volatile', {withVolatile: false})">
+  ❌ 不加 volatile（看问题）
+</button>
+
+<!-- 正例：展示解决方案 -->
+<button class="btn-success" onclick="runDemo('volatile', {withVolatile: true})">
+  ✅ 加 volatile（看效果）
+</button>
+```
+
+## Chart.js 使用规范
+
+- 性能对比（如 synchronized vs CAS）：水平柱状图，单位标注（ms 或 ops/s）
+- 线程数与吞吐量关系：折线图，X轴=线程数，Y轴=TPS
+- 所有图表标题格式：`结论文字（如：线程越多不代表越快，最优点在N=X）`
+
+## API 调用约定（app.js）
+
+```javascript
+// 统一 fetch 封装，展示 TestResult 各字段
+async function runDemo(endpoint, params) {
+  const res = await fetch(`/api/${endpoint}`, { method: 'POST', body: JSON.stringify(params) });
+  const result = await res.json();
+  renderPrinciple(result.principle);   // 原理说明
+  renderMetrics(result.metrics);       // 指标图表
+  renderConclusion(result.conclusion); // 结论+踩坑
+}
+```

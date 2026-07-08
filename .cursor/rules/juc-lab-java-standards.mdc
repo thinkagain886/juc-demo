@@ -1,0 +1,89 @@
+---
+description: JUC-Demo Java代码规范：注释四问框架、日志分类、模块前缀
+globs: **/*.java
+alwaysApply: false
+---
+
+# Java 代码规范
+
+## 注释四问框架
+
+每行/每块注释至少回答以下一个问题：
+
+```java
+// ① What：这行在做什么
+// ② Why：为什么这样写，不这样写会怎样
+// ③ Warn：这里有没有坑，要注意什么  ⚠️
+// ④ Principle：体现了什么并发原理（JMM/CPU层面）
+```
+
+**禁止废话注释**，要有价值：
+
+```java
+// ❌ 禁止
+i++;  // i加1
+
+// ✅ 正确
+i++;  // ⚠️ [Warn] 线程不安全！i++ 是3步：读→改→写，两线程同时读到5都写回6，丢失一次加法
+```
+
+## 类级 Javadoc 模板
+
+```java
+/**
+ * 【模块】知识点名称
+ *
+ * 学习目标：本类演示 XXX 的核心原理
+ * 解决问题：XXX 场景下 YYY 问题
+ * 结论先看：线程少时A更快；线程多时B更快
+ * ⚠️ 注意：常见误区写在这里
+ */
+```
+
+## 方法级 Javadoc 模板
+
+```java
+/**
+ * 【演示】场景描述
+ *
+ * @param threadCount 参与线程数，建议范围 1-100
+ * 预期现象：不加XXX时看到YYY；加了XXX后正常
+ * ⚠️ 注意：极端参数下可能出现ZZZ
+ */
+```
+
+## 日志模块前缀（必须带）
+
+| 模块 | 前缀 |
+|------|------|
+| 线程基础 | `[THREAD]` |
+| 线程池 | `[THREAD_POOL]` |
+| 锁机制 | `[LOCK]` |
+| 并发容器 | `[CONCURRENT_CONTAINER]` |
+| CAS/原子 | `[CAS]` |
+| 工具类 | `[SYNC]` |
+
+## 日志四种类型
+
+```java
+// 🔵 INFO   — 正常执行步骤
+logBus.publish("INFO",      "[LOCK][" + threadName + "] 获取锁成功，进入临界区");
+
+// 🟡 WARN   — 出现竞争或等待
+logBus.publish("WARN",      "[LOCK][" + threadName + "] 等待锁，队列长度=" + queueLen);
+
+// 🔴 ERROR  — 数据不一致、死锁等问题现象
+logBus.publish("ERROR",     "[CAS] 检测到数据丢失！期望=" + expected + " 实际=" + actual);
+
+// 🟢 PRINCIPLE — 解释刚才现象背后的原理（旁白）
+logBus.publish("PRINCIPLE", "[原理] Monitor机制：获取→执行→释放→唤醒等待线程");
+```
+
+## 日志密度要求
+
+以下节点**必须**打印日志：进入方法、获取锁/释放锁、状态变更、竞争发生、异常捕获、方法返回结论。
+
+## DEBUG vs INFO 分工
+
+- `log.debug()`：详细步骤，用于调试（线程创建、锁获取/释放过程）
+- `log.info()`：关键结果（耗时、冲突次数、性能对比数字）
